@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if driver else "Add" }} driver — MATWANA ADVENTERS{% endblock %}
+{% block content %}
+<section class="page-heading container">
+  <a class="back-link" href="{{ url_for('operator.drivers') }}">← Drivers</a>
+  <span class="section-kicker">Driver verification</span>
+  <h1>{{ "Update" if driver else "Add a" }} <em>driver</em></h1>
+  {% if driver %}<p>Saving driver details submits the licence for administrator review again.</p>{% endif %}
+</section>
+<section class="form-section container">
+  <form method="post" enctype="multipart/form-data" class="content-panel stack-form operator-form" data-form-theme="driver-verification">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">Full name<input name="full_name" maxlength="120" value="{{ form.full_name }}" required></label>
+    <label class="field">Phone number<input type="tel" name="phone" maxlength="30" value="{{ form.phone }}" required></label>
+    <label class="field">Driving licence number<input name="license_number" maxlength="80" value="{{ form.license_number }}" required></label>
+    <label class="field">Licence document <small>{% if driver %}Optional unless replacing the document{% else %}Required · PDF, JPG, or PNG · max 5 MB{% endif %}</small><input type="file" name="license_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" {% if not driver %}required{% endif %}></label>
+    <button class="button" type="submit">{{ "Save and resubmit" if driver else "Submit driver for review" }}</button>
+  </form>
+</section>
+{% endblock %}

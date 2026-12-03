@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Company settings — MATWANA ADVENTERS{% endblock %}
+{% block content %}
+<section class="page-heading container">
+  <a class="back-link" href="{{ url_for('operator.dashboard') }}">← Operator workspace</a>
+  <span class="section-kicker">Company profile</span>
+  <h1>Operator <em>settings</em></h1>
+  <p>Keep your business profile and the payment instructions passengers will use current.</p>
+</section>
+<section class="form-section container">
+  <form method="post" enctype="multipart/form-data" class="content-panel stack-form operator-form" data-form-theme="company-settings">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">Company name<input name="company_name" maxlength="120" value="{{ form.company_name }}" required></label>
+    <label class="field">Company registration number<input name="registration_number" maxlength="80" value="{{ form.registration_number }}" required></label>
+    <label class="field">Company phone<input type="tel" name="phone" maxlength="30" value="{{ form.phone }}" autocomplete="tel"></label>
+    <label class="field">Account and notification email<input type="email" name="email" maxlength="120" value="{{ form.email }}" autocomplete="email" required></label>
+    <div class="form-divider"><span class="section-kicker">Passenger payment instructions</span></div>
+    <label class="field">Payment method<select name="payment_method" required><option value="paybill" {% if form.payment_method == "paybill" %}selected{% endif %}>M-Pesa Paybill</option><option value="till" {% if form.payment_method == "till" %}selected{% endif %}>M-Pesa Till</option><option value="bank" {% if form.payment_method == "bank" %}selected{% endif %}>Bank transfer</option></select></label>
+    <label class="field">Account name<input name="payment_account_name" maxlength="120" value="{{ form.payment_account_name }}" required></label>
+    <label class="field">Paybill, Till, or bank account number<input name="payment_account_number" maxlength="100" value="{{ form.payment_account_number }}" required></label>
+    <label class="field">Additional payment instructions <small>Optional</small><textarea name="payment_instructions" maxlength="500" rows="3">{{ form.payment_instructions }}</textarea></label>
+    <div class="form-divider"><span class="section-kicker">Operator licence verification</span></div>
+    <p class="muted">Current review status: <strong>{{ operator.license_review_status|replace('_', ' ')|title }}</strong>. Uploading a replacement pauses operator access until an administrator reviews it.</p>
+    <label class="field">Replace licence document <small>PDF, JPG, or PNG · max 5 MB</small><input type="file" name="license_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
+    <button class="button" type="submit">Save company settings</button>
+  </form>
+</section>
+{% endblock %}

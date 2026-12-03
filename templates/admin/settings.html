@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}System settings — MATWANA ADVENTERS{% endblock %}
+{% block content %}
+<section class="page-heading container">
+  <a class="back-link" href="{{ url_for('admin.dashboard') }}">← Administration overview</a>
+  <span class="section-kicker">Platform configuration</span>
+  <h1>System <em>settings</em></h1>
+  <p>Provider secrets stay in the server environment and are never displayed or edited here.</p>
+</section>
+<section class="section container admin-settings-grid">
+  <article class="content-panel settings-card">
+    <span class="section-kicker">Payments</span>
+    <h2>Operator-directed manual payments</h2>
+    <p>Passengers use the Paybill, Till, or bank instructions configured in each operator account.</p>
+    <p>Tickets are issued only after an operator confirms a submitted transaction reference.</p>
+    <p class="muted">Daraja remains available only for legacy M-Pesa payment records; new bookings use manual operator payment.</p>
+  </article>
+  <article class="content-panel settings-card">
+    <span class="section-kicker">Notifications</span>
+    <h2>In-app payment and trip updates</h2>
+    <p>Passenger notifications are saved to each account and shown in the navigation sidebar.</p>
+    <p class="muted">Payment confirmations and full-trip departure updates do not depend on an external SMS provider.</p>
+  </article>
+  <article class="content-panel settings-card">
+    <span class="section-kicker">Notifications</span>
+    <h2>Booking email</h2>
+    <p>SMTP delivery: <strong>{{ "Configured" if email_ready else "Not configured" }}</strong></p>
+    <p class="muted">Configure the SMTP host, sender, and optional credentials in the application environment. Test delivery before production.</p>
+  </article>
+  <article class="content-panel settings-card">
+    <span class="section-kicker">Runtime</span>
+    <h2>Application safety</h2>
+    <p>Debug mode: <strong>{{ "On — development only" if config.DEBUG else "Off" }}</strong></p>
+    <p>Database: <strong>{{ "Configured" if config.SQLALCHEMY_DATABASE_URI else "Missing" }}</strong></p>
+    <p class="muted">Runtime and provider settings are intentionally read-only in this dashboard. Update environment settings and restart the service to apply changes.</p>
+  </article>
+</section>
+{% endblock %}

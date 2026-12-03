@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Drivers — MATWANA ADVENTERS{% endblock %}
+{% block content %}
+<section class="page-heading container">
+  <a class="back-link" href="{{ url_for('operator.dashboard') }}">← Operator workspace</a>
+  <span class="section-kicker">Driver management</span>
+  <h1>Your <em>drivers</em></h1>
+  <p>Upload each driver licence for manual administrator review. Only approved drivers can be assigned to new trips.</p>
+  <a class="button" href="{{ url_for('operator.new_driver') }}">Add a driver</a>
+</section>
+<section class="section container">
+  <div class="content-panel operator-panel">
+    {% if drivers %}
+      <div class="operator-list">{% for driver in drivers %}
+        <div class="operator-list-row">
+          <div><strong>{{ driver.full_name }}</strong><span>{{ driver.phone }} · Licence {{ driver.license_number }}</span></div>
+          <span class="status-pill status-{{ driver.review_status }}">{{ driver.review_status|title }}</span>
+          <a class="text-link" href="{{ url_for('operator.driver_license', driver_id=driver.id) }}" target="_blank" rel="noopener">View document</a>
+          <a class="button button-small button-outline" href="{{ url_for('operator.edit_driver', driver_id=driver.id) }}">Edit / resubmit</a>
+        </div>
+      {% endfor %}</div>
+    {% else %}<p class="muted">No drivers have been added.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

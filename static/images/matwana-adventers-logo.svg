@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="120" viewBox="0 0 560 120" role="img" aria-labelledby="logo-title logo-description">
+  <title id="logo-title">MATWANA ADVENTERS</title>
+  <desc id="logo-description">A colorful Nganya-inspired Kenyan minibus emblem with the MATWANA ADVENTERS wordmark.</desc>
+  <defs>
+    <linearGradient id="glass" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#35b8ad"/>
+      <stop offset="1" stop-color="#165b56"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff5d5"/>
+      <stop offset="1" stop-color="#f2d89b"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(6 7)">
+    <path d="M53 2 98 18v41c0 25-18 40-45 52C26 99 8 84 8 59V18L53 2Z" fill="#174d3b"/>
+    <path d="M53 9 91 23v35c0 20-13 33-38 44C28 91 15 78 15 58V23L53 9Z" fill="#f3bd55"/>
+    <path d="M26 39c0-5 4-9 9-9h36c5 0 9 4 9 9v29H26V39Z" fill="url(#body)" stroke="#174d3b" stroke-width="4"/>
+    <path d="M33 39c0-2 2-4 4-4h13v17H33V39Zm22-4h14c3 0 4 2 4 4v13H55V35Z" fill="url(#glass)"/>
+    <path d="M28 58h50v10H28z" fill="#e36b48"/>
+    <path d="M32 61h12v4H32z" fill="#f7cf62"/>
+    <path d="M46 61h12v4H46z" fill="#35b8ad"/>
+    <path d="M60 61h14v4H60z" fill="#e8f0db"/>
+    <circle cx="37" cy="72" r="5" fill="#17392e"/>
+    <circle cx="68" cy="72" r="5" fill="#17392e"/>
+    <circle cx="37" cy="72" r="2" fill="#fff5d5"/>
+    <circle cx="68" cy="72" r="2" fill="#fff5d5"/>
+    <path d="M18 82h7m-9 6h12m46-6h7m-9 6h12" fill="none" stroke="#fff5d5" stroke-linecap="round" stroke-width="3"/>
+    <path d="M53 14v4m-23 4 3 4m43-4-3 4" fill="none" stroke="#fff5d5" stroke-linecap="round" stroke-width="2.5"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="126" y="58" fill="#17392e" font-size="38" font-weight="800" letter-spacing="1.1">MATWANA</text>
+    <path d="M128 70h56" stroke="#e36b48" stroke-linecap="round" stroke-width="4"/>
+    <path d="M191 70h34" stroke="#f0bd4f" stroke-linecap="round" stroke-width="4"/>
+    <path d="M232 70h26" stroke="#35a99d" stroke-linecap="round" stroke-width="4"/>
+    <text x="128" y="99" fill="#28664d" font-size="20" font-weight="700" letter-spacing="7.5">ADVENTERS</text>
+    <text x="397" y="96" fill="#718078" font-size="10" font-weight="700" letter-spacing="1.45">KENYAN ROAD STORIES</text>
+  </g>
+</svg>

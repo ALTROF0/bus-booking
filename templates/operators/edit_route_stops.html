@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Route stops — MATWANA ADVENTERS{% endblock %}
+{% block content %}
+<section class="page-heading container">
+  <a class="back-link" href="{{ url_for('operator.new_trip') }}">← Schedule management</a>
+  <span class="section-kicker">Passenger route stops</span>
+  <h1>{{ route.origin }} <em>to</em> {{ route.destination }}</h1>
+  <p>Add or replace named map locations in travel order. Existing bookings keep their selected stop records.</p>
+</section>
+<section class="form-section container">
+  <form method="post" class="content-panel stack-form operator-form" data-form-theme="route-create">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="origin" value="{{ route.origin }}">
+    <input type="hidden" name="destination" value="{{ route.destination }}">
+    <div class="map-toolbar"><span data-route-stop-count>0 stops added</span><button class="button button-small button-outline" type="button" data-clear-route-stops>Clear stops</button></div>
+    <div class="route-stop-map" data-route-map aria-label="Map for managing route stops"></div>
+    <p class="form-hint" data-route-map-status aria-live="polite">Stops are ordered by the sequence in which you add them.</p>
+    <input type="hidden" name="stops_json" value="{{ stops_json|e }}">
+    <button class="button" type="submit">Save route stops</button>
+  </form>
+</section>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/route-map.js') }}" defer></script>
+{% endblock %}

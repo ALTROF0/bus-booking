@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Choose a seat — MATWANA ADVENTERS{% endblock %}
+{% block content %}
+<section class="page-heading container">
+  <a class="back-link" href="{{ url_for('main.trip_detail', trip_id=trip.id) }}">← Back to trip</a>
+  <span class="section-kicker">Nearly there</span>
+  <h1>Choose your seat.</h1>
+  <p>{{ trip.route.origin }} to {{ trip.route.destination }} · {{ trip.departure_time.strftime("%a, %d %b · %H:%M") }}</p>
+</section>
+<section class="booking-layout container">
+  <div class="content-panel seat-panel">
+    <div class="panel-heading"><div><span class="section-kicker">The coach</span><h2>Pick a place to settle in</h2></div><span class="seat-legend"><i></i> Available</span></div>
+    <form method="post" class="seat-form" data-booking-form data-form-theme="seat-reservation">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if available_seats %}
+        <div class="seat-grid">
+          {% for availability in available_seats %}
+            <label class="seat-option">
+              <input type="radio" name="seat_availability_id" value="{{ availability.id }}" required>
+              <span class="seat-chip"><strong>{{ availability.seat.seat_number }}</strong><small>{{ availability.seat.seat_type|title }}</small></span>
+            </label>
+          {% endfor %}
+        </div>
+        {% if route_stops %}
+          <div class="route-stop-selection">
+            <div class="map-mode-picker" role="group" aria-label="Choose which journey point to set">
+              <button class="button button-small button-soft is-selected" type="button" data-map-mode="pickup">Select pickup</button>
+              <button class="button button-small button-outline" type="button" data-map-mode="dropoff">Select drop-off</button>
+            </div>
+            <div class="route-stop-map passenger-stop-map" data-booking-stop-map aria-label="Map of saved route stops"></div>
+            <label class="field">Pickup stop<select name="pickup_stop_id" required data-pickup-stop><option value="">Choose pickup</option>{% for stop in route_stops %}<option value="{{ stop.id }}">{{ loop.index }}. {{ stop.name }}</option>{% endfor %}</select></label>
+            <label class="field">Drop-off stop<select name="dropoff_stop_id" required data-dropoff-stop><option value="">Choose drop-off</option>{% for stop in route_stops %}<option value="{{ stop.id }}">{{ loop.index }}. {{ stop.name }}</option>{% endfor %}</select></label>
+            <ol class="route-stop-list">{% for stop in route_stops %}<li data-route-stop-id="{{ stop.id }}" data-stop-name="{{ stop.name }}" data-latitude="{{ stop.latitude }}" data-longitude="{{ stop.longitude }}">{{ stop.name }}</li>{% endfor %}</ol>
+            <p class="form-hint" data-booking-map-status>Select a saved stop on the map or from the lists. Pickup must come before drop-off.</p>
+          </div>
+        {% endif %}
+        <p class="notice notice-info">After reserving your seat, pay the operator directly using the instructions shown on your booking page, then submit your transaction reference for review.</p>
+        <button class="button button-full" type="submit">Reserve seat · KES {{ trip.price }} <span aria-hidden="true">→</span></button>
+      {% else %}
+        <div class="empty-state compact-empty"><span class="empty-icon" aria-hidden="true">⌁</span><h3>No seats left on this trip</h3><p>Search another departure to find an available seat.</p><a class="button button-soft" href="{{ url_for('main.search') }}">Browse trips</a></div>
+      {% endif %}
+    </form>
+  </div>
+  <aside class="content-panel booking-summary">
+    <span class="section-kicker">Trip summary</span>
+    <div class="summary-route"><strong>{{ trip.route.origin }}</strong><span>↓</span><strong>{{ trip.route.destination }}</strong></div>
+    <div class="summary-line"><span>Departure</span><strong>{{ trip.departure_time.strftime("%d %b %Y, %H:%M") }}</strong></div>
+    <div class="summary-line"><span>Coach</span><strong>{{ trip.bus.name }}</strong></div>
+    <div class="summary-line summary-total"><span>Total</span><strong>KES {{ trip.price }}</strong></div>
+    <p class="notice notice-info">Pay the operator directly after reserving; the operator confirms payment before your ticket is issued.</p>
+  </aside>
+</section>
+<script src="{{ url_for('static', filename='js/booking.js') }}" defer></script>
+{% if route_stops %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/booking-map.js') }}" defer></script>
+{% endif %}
+{% endblock %}

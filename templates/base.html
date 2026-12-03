@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f3">
+    <meta name="description" content="Find and book Kenyan bus trips with MATWANA ADVENTERS.">
+    <title>{% block title %}MATWANA ADVENTERS — Kenyan bus travel made simple{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    {% block head %}{% endblock %}
+  </head>
+  <body data-page="{{ request.endpoint|replace('.', '-') if request.endpoint else 'default' }}">
+    <div class="ambient-background" aria-hidden="true">
+      <div class="ambient-photo"></div>
+      <span class="ambient-orb ambient-orb-one"></span>
+      <span class="ambient-orb ambient-orb-two"></span>
+    </div>
+    <header class="site-header" id="site-header">
+      <nav class="nav container" aria-label="Main navigation">
+        <a class="brand" href="{{ url_for('main.home') }}" aria-label="MATWANA ADVENTERS home">
+          <span class="brand-name">MATWANA ADVENTERS</span>
+        </a>
+        {% if current_user.is_authenticated %}
+          <button
+            class="sidebar-toggle"
+            type="button"
+            aria-controls="app-sidebar"
+            aria-expanded="true"
+            aria-label="Collapse navigation sidebar"
+            title="Collapse navigation sidebar"
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+        {% endif %}
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+          <span class="sr-only">Toggle navigation</span>
+          <span></span><span></span><span></span>
+        </button>
+        <button
+          class="topbar-toggle"
+          type="button"
+          aria-controls="site-header"
+          aria-expanded="true"
+          aria-label="Collapse top navigation bar"
+          title="Collapse top navigation bar"
+        >
+          <span aria-hidden="true">⌃</span>
+        </button>
+        <div class="nav-links" id="primary-nav">
+          <a href="{{ url_for('main.home') }}">Explore</a>
+          <a href="{{ url_for('main.search') }}">Find a trip</a>
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('notifications.index') }}">
+              Notifications{% if unread_notification_count %} ({{ unread_notification_count }}){% endif %}
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">Log in</a>
+            <a class="button button-small" href="{{ url_for('auth.register') }}">Create account</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      {% if current_user.is_authenticated %}
+        <div class="app-layout">
+          <div class="sidebar-scrim" data-sidebar-close></div>
+          <aside class="app-sidebar" id="app-sidebar" aria-label="Account navigation">
+            <nav class="sidebar-links">
+              <a href="{{ url_for('main.home') }}" title="Explore"><span class="sidebar-icon" aria-hidden="true">E</span><span class="sidebar-label">Explore</span></a>
+              <a href="{{ url_for('main.search') }}" title="Find a trip"><span class="sidebar-icon" aria-hidden="true">F</span><span class="sidebar-label">Find a trip</span></a>
+              <a href="{{ url_for('notifications.index') }}" title="Notifications" class="{{ 'is-active' if request.endpoint and request.endpoint.startswith('notifications.') else '' }}">
+                <span class="sidebar-icon" aria-hidden="true">N</span><span class="sidebar-label">Notifications</span>
+                {% if unread_notification_count %}<span class="sidebar-badge" aria-label="{{ unread_notification_count }} unread">{{ unread_notification_count if unread_notification_count < 100 else "99+" }}</span>{% endif %}
+              </a>
+              {% if current_user.role == "admin" %}
+                <a href="{{ url_for('admin.dashboard') }}" title="Admin dashboard"><span class="sidebar-icon" aria-hidden="true">A</span><span class="sidebar-label">Admin dashboard</span></a>
+                <a href="{{ url_for('admin.settings') }}" title="System settings"><span class="sidebar-icon" aria-hidden="true">S</span><span class="sidebar-label">System settings</span></a>
+              {% elif current_user.passenger %}
+                <a href="{{ url_for('booking.history') }}" title="My bookings"><span class="sidebar-icon" aria-hidden="true">B</span><span class="sidebar-label">My bookings</span></a>
+                <a href="{{ url_for('auth.profile') }}" title="Profile"><span class="sidebar-icon" aria-hidden="true">P</span><span class="sidebar-label">Profile</span></a>
+              {% elif current_user.operator %}
+                <a href="{{ url_for('operator.dashboard') }}" title="Operator workspace"><span class="sidebar-icon" aria-hidden="true">O</span><span class="sidebar-label">Operator workspace</span></a>
+                <a href="{{ url_for('operator.settings') }}" title="Company settings"><span class="sidebar-icon" aria-hidden="true">S</span><span class="sidebar-label">Company settings</span></a>
+              {% endif %}
+              <form class="sidebar-logout" action="{{ url_for('auth.logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" title="Log out"><span class="sidebar-icon" aria-hidden="true">↪</span><span class="sidebar-label">Log out</span></button>
+              </form>
+            </nav>
+          </aside>
+          <div class="app-content">
+      {% endif %}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <section class="flash-stack container" aria-label="Notifications" aria-live="polite">
+                  {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}" role="status">
+                      <span>{{ message }}</span>
+                      <button class="flash-close" type="button" aria-label="Dismiss message">×</button>
+                    </div>
+                  {% endfor %}
+                </section>
+              {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+      {% if current_user.is_authenticated %}
+          </div>
+        </div>
+      {% endif %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand brand-footer" href="{{ url_for('main.home') }}">
+          <span class="brand-name">MATWANA ADVENTERS</span>
+        </a>
+        <p>Kenyan journeys, made memorable.</p>
+        <span>© {{ current_year }} MATWANA ADVENTERS</span>
+      </div>
+    </footer>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/trips.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

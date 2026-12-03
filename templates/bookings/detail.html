@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.booking_reference }} — MATWANA ADVENTERS{% endblock %}
+{% block content %}
+<section class="page-heading container">
+  <a class="back-link" href="{{ url_for('booking.history') }}">← My bookings</a>
+  <span class="section-kicker">Your journey details</span>
+  <h1>Booking <em>{{ booking.booking_reference }}</em></h1>
+  <p>Keep this page handy when you travel.</p>
+</section>
+<section class="booking-layout container">
+  <article class="content-panel ticket-card">
+    <div class="ticket-head"><div><span class="section-kicker">MATWANA ADVENTERS ticket</span><h2>{{ booking.trip.route.origin }} <span aria-hidden="true">→</span> {{ booking.trip.route.destination }}</h2></div><span class="status-pill status-{{ booking.status|lower|replace('_', '-') }}">{{ booking.status|replace('_', ' ')|title }}</span></div>
+    <div class="ticket-route">
+      <div><span>Departure</span><strong>{{ booking.trip.departure_time.strftime("%H:%M") }}</strong><small>{{ booking.trip.departure_time.strftime("%A, %d %B %Y") }}</small></div>
+      <span class="ticket-dash" aria-hidden="true">····················</span>
+      <div><span>Arrival</span><strong>{{ booking.trip.arrival_time.strftime("%H:%M") }}</strong><small>{{ booking.trip.arrival_time.strftime("%A, %d %B %Y") }}</small></div>
+    </div>
+    <div class="ticket-facts">
+      <div><span>Passenger</span><strong>{{ booking.passenger.full_name }}</strong></div>
+      <div><span>Seat</span><strong>{{ booking.seat.seat_number }}</strong></div>
+      {% if booking.pickup_stop %}<div><span>Pickup</span><strong>{{ booking.pickup_stop.name }}</strong></div>{% endif %}
+      {% if booking.dropoff_stop %}<div><span>Drop-off</span><strong>{{ booking.dropoff_stop.name }}</strong></div>{% endif %}
+      <div><span>Coach</span><strong>{{ booking.trip.bus.name }}</strong></div>
+      <div><span>Ticket number</span><strong>{% if booking.ticket and booking.ticket.status == "issued" %}{{ booking.ticket.ticket_number }}{% else %}{{ booking.ticket.status|title if booking.ticket else "Not issued" }}{% endif %}</strong></div>
+    </div>
+    <div class="ticket-foot"><span>Booking reference</span><strong>{{ booking.booking_reference }}</strong><span class="fare-price-small">KES {{ booking.total_amount }}</span></div>
+  </article>
+  <aside class="content-panel booking-summary">
+    <span class="section-kicker">Payment</span>
+    {% if booking.payment %}
+      <div class="summary-line"><span>Status</span><strong class="status-text">{{ booking.payment.status|replace('_', ' ')|title }}</strong></div>
+      <div class="summary-line"><span>Method</span><strong>{{ booking.payment.method|replace('_', ' ')|title }}</strong></div>
+      <div class="summary-line"><span>Amount</span><strong>KES {{ booking.payment.amount }}</strong></div>
+      {% if booking.payment.method == "manual" %}
+        {% set operator = booking.trip.bus.operator %}
+        {% if operator.payment_account_number %}
+          <div class="manual-payment-instructions">
+            <h3>Pay the operator directly</h3>
+            <p><strong>{{ operator.payment_method|title }}</strong> · {{ operator.payment_account_number }}</p>
+            {% if operator.payment_account_name %}<p>Account name: {{ operator.payment_account_name }}</p>{% endif %}
+            {% if operator.payment_instructions %}<p>{{ operator.payment_instructions }}</p>{% endif %}
+            <p>Pay exactly <strong>KES {{ booking.payment.amount }}</strong> and use your own booking reference where the payment channel asks for an account/reference.</p>
+          </div>
+        {% else %}
+          <p class="notice notice-danger">This operator has not configured payment instructions. Contact the operator before sending money.</p>
+        {% endif %}
+        {% if booking.payment.status in ["pending", "rejected"] and booking.status == "pending_payment" and operator.payment_account_number %}
+          {% if booking.payment.status == "rejected" and booking.payment.operator_note %}<p class="notice notice-warning">Operator feedback: {{ booking.payment.operator_note }}</p>{% endif %}
+          <form method="post" enctype="multipart/form-data" action="{{ url_for('booking.submit_manual_payment', booking_id=booking.id) }}" class="stack-form payment-form" data-form-theme="manual-payment">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="field"><span>Transaction reference</span><input type="text" name="transaction_reference" minlength="4" maxlength="100" required autocomplete="off" value="{{ booking.payment.transaction_reference or '' }}"></label>
+            <label class="field"><span>Payment proof <small>Optional PDF, JPG, or PNG · max 5 MB</small></span><input type="file" name="payment_proof" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
+            <button class="button button-full" type="submit">Submit payment for review <span aria-hidden="true">→</span></button>
+          </form>
+        {% elif booking.payment.status == "submitted" %}
+          <p class="notice notice-info">Your transaction reference has been submitted. The operator must verify the payment before your ticket is issued.</p>
+          {% if booking.payment.transaction_reference %}<div class="summary-line"><span>Submitted reference</span><strong>{{ booking.payment.transaction_reference }}</strong></div>{% endif %}
+        {% elif booking.payment.status == "paid" %}
+          <p class="notice notice-success">The operator confirmed your payment. Your ticket is issued.</p>
+          {% if booking.payment.transaction_reference %}<div class="summary-line"><span>Transaction reference</span><strong>{{ booking.payment.transaction_reference }}</strong></div>{% endif %}
+        {% endif %}
+      {% elif booking.payment.status == "pending" and booking.status == "pending_payment" %}
+        <p class="notice notice-info">Enter a Kenyan Safaricom mobile number. Check your handset and enter your M-Pesa PIN to approve the prompt.</p>
+        <form method="post" action="{{ url_for('booking.pay', booking_id=booking.id) }}" class="stack-form payment-form" data-form-theme="mpesa-payment">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="field"><span>Safaricom phone number</span><input type="tel" name="phone_number" autocomplete="tel" placeholder="0712 345 678" pattern="(\+?254|0)?[17][0-9 ]{8,11}" required></label>
+          <button class="button button-full" type="submit">Send M-Pesa prompt <span aria-hidden="true">→</span></button>
+        </form>
+        {% if mpesa_demo_enabled %}
+          <div class="demo-payment">
+            <p class="notice notice-warning">Development only: this simulates payment. No M-Pesa request or charge will occur.</p>
+            <form method="post" action="{{ url_for('booking.pay_demo', booking_id=booking.id) }}" data-form-theme="demo-payment">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button button-secondary button-full" type="submit">Simulate successful payment</button>
+            </form>
+          </div>
+        {% endif %}
+      {% elif booking.payment.status == "initiating" %}
+        <p class="notice notice-info">Starting your M-Pesa request. Refresh this page in a moment.</p>
+      {% elif booking.payment.status == "initiated" %}
+        <p class="notice notice-info">{{ booking.payment.provider_result_description or "M-Pesa prompt sent." }} Refresh this page after approving to see the result.</p>
+        {% if booking.payment.phone_number %}<div class="summary-line"><span>Prompt sent to</span><strong>{{ booking.payment.phone_number }}</strong></div>{% endif %}
+      {% elif booking.payment.status == "request_unknown" %}
+        <p class="notice notice-warning">We could not confirm whether M-Pesa received the request. Do not retry until you have checked your phone or contacted support.</p>
+      {% elif booking.payment.status == "paid" %}
+        {% if booking.payment.provider_result_code == "DEMO" %}
+          <p class="notice notice-warning">Demo payment simulated. No M-Pesa charge was made; the ticket is for development only.</p>
+        {% else %}
+          <p class="notice notice-success">Payment received. Your ticket is issued.</p>
+        {% endif %}
+        {% if booking.payment.transaction_reference %}<div class="summary-line"><span>M-Pesa receipt</span><strong>{{ booking.payment.transaction_reference }}</strong></div>{% endif %}
+      {% elif booking.payment.status == "failed" %}
+        <p class="notice notice-danger">{{ booking.payment.provider_result_description or "The payment was not completed." }}</p>
+      {% endif %}
+    {% else %}
+      <p class="muted">No payment record is available for this booking.</p>
+    {% endif %}
+    {% if booking.status != "cancelled" and booking.payment.status not in ["paid", "submitted", "initiating", "initiated", "request_unknown"] %}
+      <form method="post" action="{{ url_for('booking.cancel', booking_id=booking.id) }}" data-confirm="Cancel this booking and release its seat?" data-form-theme="booking-cancel">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button button-danger button-full" type="submit">Cancel booking</button>
+      </form>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

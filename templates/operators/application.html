@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Operator application status — MATWANA ADVENTERS{% endblock %}
+{% block content %}
+<section class="page-heading container">
+  <span class="section-kicker">Operator onboarding</span>
+  <h1>Application <em>status</em></h1>
+  <p>{{ operator.company_name }} · {{ operator.registration_number }}</p>
+</section>
+<section class="form-section container">
+  <div class="content-panel">
+    <div class="summary-line"><span>Account review</span><strong>{{ operator.approval_status|title }}</strong></div>
+    <div class="summary-line"><span>Licence document review</span><strong>{{ operator.license_review_status|replace('_', ' ')|title }}</strong></div>
+    {% if operator.license_review_status == "approved" %}
+      <p class="notice notice-info">Your licence has been reviewed. An administrator still needs to approve your operator application before workspace access is enabled.</p>
+    {% elif operator.license_review_status == "pending" %}
+      <p class="notice notice-info">Your licence document is awaiting administrator review. You can sign in again after approval.</p>
+    {% else %}
+      <p class="notice notice-warning">Upload an updated licence document for administrator review. Workspace access remains disabled until both reviews are complete.</p>
+      <form method="post" enctype="multipart/form-data" class="stack-form" data-form-theme="operator-application">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field">Updated operator licence <small>PDF, JPG, or PNG · max 5 MB</small><input type="file" name="license_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></label>
+        <button class="button" type="submit">Resubmit for review</button>
+      </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('auth.logout') }}" class="application-logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button button-outline" type="submit">Log out</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
